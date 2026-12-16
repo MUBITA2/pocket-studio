@@ -2,100 +2,30 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pocket Studio</title>
-
 <style>
 *{box-sizing:border-box}
-
-body{
- margin:0;
- background:#101522;
- color:white;
- font-family:Arial,sans-serif;
-}
-
-header{
- padding:22px;
- background:#19243a;
- border-bottom:1px solid #30405b;
-}
-
+body{margin:0;background:#101522;color:white;font-family:Arial,sans-serif}
+header{padding:20px;background:#19243a;border-bottom:1px solid #35445d}
 h1{margin:0;color:#65d9ff}
-header p,p{color:#b9c7d8;line-height:1.5}
-
-main{padding:18px;max-width:850px;margin:auto}
-
-.card{
- background:#202c40;
- padding:18px;
- margin:14px 0;
- border-radius:14px;
-}
-
-button{
- background:#168bc1;
- color:white;
- border:0;
- padding:13px 18px;
- border-radius:9px;
- font-size:15px;
- cursor:pointer;
- margin:4px;
-}
-
-button.secondary{background:#35445d}
-button.danger{background:#a83c4b}
-
-input,select{
- width:100%;
- padding:14px;
- margin:9px 0 16px;
- border:1px solid #40516c;
- border-radius:9px;
- background:#101522;
- color:white;
- font-size:16px;
-}
-
-label{color:#65d9ff}
-
-.modal{
- display:none;
- position:fixed;
- inset:0;
- background:#000b;
- z-index:5;
- padding:18px;
- overflow-y:auto;
-}
-
-.modal-content{
- background:#202c40;
- max-width:480px;
- margin:55px auto;
- padding:22px;
- border-radius:15px;
-}
-
-.project{
- background:#293950;
- padding:15px;
- border-radius:10px;
- margin:12px 0;
-}
-
-small{color:#65d9ff}
+p{color:#b9c7d8;line-height:1.5}
+main{padding:16px;max-width:950px;margin:auto}
+.card{background:#202c40;padding:18px;margin:14px 0;border-radius:14px}
+button{background:#168bc1;color:white;border:0;padding:12px 16px;border-radius:8px;margin:4px;cursor:pointer}
+.secondary{background:#35445d}
+.danger{background:#a83c4b}
+input,select,textarea{width:100%;padding:12px;margin:8px 0 14px;border:1px solid #40516c;border-radius:8px;background:#101522;color:white;font-size:15px}
+label,small{color:#65d9ff}
+textarea{font-family:monospace;min-height:320px;resize:vertical;line-height:1.5;tab-size:2}
+.project{background:#293950;padding:14px;border-radius:10px;margin:12px 0}
+.modal{display:none;position:fixed;inset:0;background:#000c;z-index:5;padding:18px;overflow:auto}
+.modal-content{background:#202c40;max-width:480px;margin:50px auto;padding:20px;border-radius:14px}
+#previewFrame{width:100%;height:380px;background:white;border:0;border-radius:8px}
 .hidden{display:none}
-
-footer{
- text-align:center;
- padding:25px;
- color:#8090a5;
-}
+footer{text-align:center;padding:25px;color:#8090a5}
 </style>
 </head>
-
 <body>
 
 <header>
@@ -104,104 +34,125 @@ footer{
 </header>
 
 <main>
-
 <div class="card">
 <h2>Welcome to Pocket Studio</h2>
-<p>Create, manage and develop projects directly from your phone.</p>
+<p>Create and develop projects directly from your phone.</p>
 <button onclick="showCreate()">+ New Project</button>
 </div>
 
 <div class="card">
 <h2>My Projects</h2>
 <p id="projectCount">0 projects created</p>
-<div id="projectList">
-<p>No projects created yet. Start your first project!</p>
-</div>
-</div>
-
-<div class="card">
-<h2>Development Centre</h2>
-<p>Create projects and manage your development workspace.</p>
-<small>Android build engine: Coming soon.</small>
+<div id="projectList"></div>
 </div>
 
 <div class="card" id="workspace">
 <h2>Project Workspace</h2>
-<p>Select a project to view its details.</p>
+<p>Select a project to start coding.</p>
 </div>
 
+<div class="card">
+<h2>Build Centre</h2>
+<p>Web preview is available for web projects.</p>
+<small>Android APK build engine: Not connected yet.</small>
+</div>
 </main>
 
 <div class="modal" id="createModal">
 <div class="modal-content">
-<h2>New Project</h2>
-
-<label for="projectName">Project name</label>
-<input id="projectName" placeholder="Enter project name">
-
-<label for="projectType">Project type</label>
+<h2>Create New Project</h2>
+<label>Project name</label>
+<input id="projectName" placeholder="My First App">
+<label>Project type</label>
 <select id="projectType">
-<option value="HTML / CSS / JavaScript">Web Application</option>
+<option value="Web Application">Web Application</option>
 <option value="Flutter">Flutter Application</option>
 <option value="Android">Android Application</option>
 <option value="JavaScript">JavaScript Project</option>
 </select>
-
 <button onclick="createProject()">Create Project</button>
 <button class="secondary" onclick="closeCreate()">Cancel</button>
 </div>
 </div>
 
-<footer>
-Pocket Studio · Your ideas, your creations.
-</footer>
+<footer>Pocket Studio · Version 0.3</footer>
 
 <script>
-let projects = [];
+let projects=[];
 
-try {
- projects = JSON.parse(
-  localStorage.getItem("pocketStudioProjects") || "[]"
- );
- if (!Array.isArray(projects)) projects = [];
-} catch(error) {
- projects = [];
-}
+try{
+ projects=JSON.parse(localStorage.getItem("pocketStudioProjects")||"[]");
+ if(!Array.isArray(projects))projects=[];
+}catch(e){projects=[];}
 
-function saveProjects(){
- localStorage.setItem(
-  "pocketStudioProjects",
-  JSON.stringify(projects)
- );
+function saveAll(){
+ try{
+  localStorage.setItem("pocketStudioProjects",JSON.stringify(projects));
+  return true;
+ }catch(e){
+  alert("Storage is full or unavailable. Your changes could not be saved.");
+  return false;
+ }
 }
 
 function showCreate(){
  document.getElementById("createModal").style.display="block";
- document.getElementById("projectName").focus();
 }
 
 function closeCreate(){
  document.getElementById("createModal").style.display="none";
 }
 
+function starterCode(type){
+ if(type==="Flutter"||type==="Android"){
+  return `// ${type} project
+// Flutter and Android editing support is being developed.
+// Android builds require a connected build engine.
+
+void main() {
+  print('Welcome to Pocket Studio');
+}`;
+ }
+ return `<!DOCTYPE html>
+<html>
+<head>
+<title>My First App</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  padding: 25px;
+  background: #f1f5f9;
+}
+h1 { color: #168bc1; }
+</style>
+</head>
+<body>
+<h1>Hello, Pocket Studio!</h1>
+<p>My first application is taking shape.</p>
+<button onclick="alert('It works!')">Test Button</button>
+</body>
+</html>`;
+}
+
 function createProject(){
  const name=document.getElementById("projectName").value.trim();
  const type=document.getElementById("projectType").value;
-
- if(!name){
-  alert("Please enter a project name.");
-  return;
- }
+ if(!name){alert("Enter a project name.");return;}
 
  const project={
   id:Date.now().toString(),
   name:name,
   type:type,
-  created:new Date().toLocaleString()
+  created:new Date().toLocaleString(),
+  code:starterCode(type)
  };
 
  projects.push(project);
- saveProjects();
+ if(!saveAll()){
+  projects.pop();
+  return;
+ }
+
  document.getElementById("projectName").value="";
  closeCreate();
  renderProjects();
@@ -212,73 +163,141 @@ function renderProjects(){
  const list=document.getElementById("projectList");
  document.getElementById("projectCount").textContent=
   projects.length+" project(s) created";
+ list.innerHTML="";
 
- if(projects.length===0){
-  list.innerHTML="<p>No projects created yet. Start your first project!</p>";
+ if(!projects.length){
+  list.innerHTML="<p>No projects yet. Create your first project!</p>";
   return;
  }
 
- list.innerHTML="";
-
- projects.forEach(project=>{
+ projects.forEach(p=>{
   const item=document.createElement("div");
   item.className="project";
 
-  const heading=document.createElement("h3");
-  heading.textContent=project.name;
+  const name=document.createElement("h3");
+  name.textContent=p.name;
 
-  const description=document.createElement("p");
-  description.textContent="Type: "+project.type;
-
-  const date=document.createElement("small");
-  date.textContent="Created: "+project.created;
+  const type=document.createElement("p");
+  type.textContent=p.type;
 
   const open=document.createElement("button");
-  open.textContent="Open Project";
-  open.onclick=()=>openProject(project.id);
+  open.textContent="Open Editor";
+  open.onclick=()=>openProject(p.id);
 
   const remove=document.createElement("button");
   remove.textContent="Delete";
   remove.className="danger";
-  remove.onclick=()=>deleteProject(project.id);
+  remove.onclick=()=>deleteProject(p.id);
 
-  item.append(heading,description,date,document.createElement("br"),open,remove);
+  item.append(name,type,open,remove);
   list.appendChild(item);
  });
 }
 
 function openProject(id){
- const project=projects.find(p=>p.id===id);
- if(!project)return;
+ const p=projects.find(x=>x.id===id);
+ if(!p)return;
 
  const workspace=document.getElementById("workspace");
  workspace.innerHTML="";
 
  const heading=document.createElement("h2");
- heading.textContent=project.name;
+ heading.textContent="Editor: "+p.name;
 
- const type=document.createElement("p");
- type.textContent="Project type: "+project.type;
+ const info=document.createElement("p");
+ info.textContent="Project type: "+p.type;
 
- const date=document.createElement("p");
- date.textContent="Created: "+project.created;
+ const label=document.createElement("label");
+ label.textContent="Source Code";
 
- const message=document.createElement("small");
- message.textContent="Project workspace opened. Code editor and build tools are upcoming upgrades.";
+ const editor=document.createElement("textarea");
+ editor.id="codeEditor";
+ editor.spellcheck=false;
+ editor.value=p.code||starterCode(p.type);
 
- workspace.append(heading,type,date,message);
+ const save=document.createElement("button");
+ save.textContent="Save Code";
+ save.onclick=()=>saveCode(id);
+
+ const preview=document.createElement("button");
+ preview.textContent="Run Preview";
+ preview.className="secondary";
+ preview.onclick=()=>runPreview(id);
+
+ const status=document.createElement("small");
+ status.id="editorStatus";
+ status.textContent="Changes are saved when you tap Save Code.";
+
+ const previewTitle=document.createElement("h3");
+ previewTitle.textContent="Live Preview";
+
+ const frame=document.createElement("iframe");
+ frame.id="previewFrame";
+ frame.title="Project preview";
+ frame.setAttribute("sandbox","allow-scripts");
+
+ const previewNote=document.createElement("p");
+ previewNote.id="previewNote";
+ previewNote.textContent="Save your code, then run the preview.";
+
+ workspace.append(heading,info,label,editor,save,preview,status,previewTitle,frame,previewNote);
+
+ if(p.type==="Flutter"||p.type==="Android"){
+  editor.style.minHeight="220px";
+  preview.disabled=true;
+  preview.textContent="Web Preview unavailable";
+  previewNote.textContent="This project needs the Android or Flutter build engine. It is not connected yet.";
+ }
  workspace.scrollIntoView({behavior:"smooth"});
 }
 
+function saveCode(id){
+ const p=projects.find(x=>x.id===id);
+ if(!p)return;
+
+ const editor=document.getElementById("codeEditor");
+ if(!editor)return;
+
+ const previous=p.code;
+ p.code=editor.value;
+
+ if(!saveAll()){
+  p.code=previous;
+  return;
+ }
+
+ document.getElementById("editorStatus").textContent="Code saved successfully!";
+}
+
+function runPreview(id){
+ const p=projects.find(x=>x.id===id);
+ if(!p)return;
+
+ if(p.type==="Flutter"||p.type==="Android"){
+  alert("Android preview requires a connected build engine.");
+  return;
+ }
+
+ const editor=document.getElementById("codeEditor");
+ if(!editor)return;
+
+ const frame=document.getElementById("previewFrame");
+ frame.srcdoc=editor.value;
+ document.getElementById("previewNote").textContent=
+  "Preview is running. Save Code separately to keep your changes.";
+}
+
 function deleteProject(id){
- if(!confirm("Delete this project?"))return;
-
+ if(!confirm("Delete this project permanently from this browser?"))return;
+ const old=projects;
  projects=projects.filter(p=>p.id!==id);
- saveProjects();
+ if(!saveAll()){
+  projects=old;
+  return;
+ }
  renderProjects();
-
  document.getElementById("workspace").innerHTML=
-  "<h2>Project Workspace</h2><p>Select a project to view its details.</p>";
+  "<h2>Project Workspace</h2><p>Select a project to start coding.</p>";
 }
 
 renderProjects();
