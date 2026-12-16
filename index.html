@@ -1,4 +1,341 @@
 <!DOCTYPE html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pocket Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101522;color:white;font-family:Arial,sans-serif}
+header{padding:18px;background:#19243a;border-bottom:1px solid #34445e}
+h1{color:#65d9ff;margin:0}
+header p{margin:7px 0 0;color:#b9c7d8}
+main{padding:14px;max-width:1100px;margin:auto}
+.card{background:#202c40;padding:16px;border-radius:13px;margin:13px 0}
+button{background:#168bc1;color:white;border:0;padding:12px 15px;border-radius:8px;margin:4px;cursor:pointer;font-size:14px}
+button:active{opacity:.75}
+.secondary{background:#35445d}
+.danger{background:#a83c4b}
+.success{background:#16875d}
+input,select,textarea{width:100%;padding:12px;margin:8px 0 12px;border:1px solid #40516c;border-radius:8px;background:#101522;color:white;font-size:15px}
+textarea{font-family:monospace;min-height:280px;resize:vertical;line-height:1.5;tab-size:2}
+label,small{color:#65d9ff}
+p{color:#b9c7d8;line-height:1.5}
+.project,.file{background:#293950;padding:12px;border-radius:9px;margin:9px 0}
+.file{display:inline-block;margin:3px;padding:9px 12px}
+.file.active{background:#168bc1}
+.toolbar{position:sticky;top:0;z-index:5;background:#19243a;padding:9px;border-radius:10px;margin:10px 0;box-shadow:0 3px 12px #0006}
+.toolbar button{margin:3px}
+#preview{width:100%;height:380px;background:white;border:0;border-radius:8px}
+.hidden{display:none!important}
+.status{padding:10px;background:#293950;border-radius:8px;color:#b9c7d8;margin:8px 0}
+footer{text-align:center;padding:25px;color:#8090a5}
+@media(min-width:750px){
+main{padding:24px}
+.editor-layout{display:grid;grid-template-columns:1fr 2fr;gap:14px;align-items:start}
+}
+</style>
+</head>
+<body>
+<header>
+<h1>⚡ Pocket Studio</h1>
+<p>Your space to create applications and projects.</p>
+</header>
+
+<main>
+<section class="card" id="home">
+<h2>Welcome to Pocket Studio</h2>
+<p>Create projects, manage files, write code and preview web applications.</p>
+<button onclick="showNewProject()">+ New Project</button>
+</section>
+
+<section class="card" id="newProject" class="hidden">
+<h2>Create a Project</h2>
+<label>Project name</label>
+<input id="projectName" placeholder="Enter project name">
+<label>Project type</label>
+<select id="projectType">
+<option>Web Application</option>
+<option>JavaScript</option>
+<option>Flutter</option>
+<option>Android</option>
+</select>
+<button onclick="createProject()">Create Project</button>
+<button class="secondary" onclick="hideNewProject()">Cancel</button>
+</section>
+
+<section class="card" id="projectsCard">
+<h2>My Projects</h2>
+<div id="projectsList"></div>
+</section>
+
+<section class="card hidden" id="workspace">
+<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap">
+<h2 id="workspaceTitle">Project Workspace</h2>
+<button class="secondary" onclick="closeWorkspace()">Back to Projects</button>
+</div>
+<p id="projectDescription"></p>
+
+<div class="toolbar">
+<button class="success" onclick="saveFile()">Save File</button>
+<button onclick="runPreview()">▶ Run Preview</button>
+<button class="secondary" onclick="showBuildInfo()">Build</button>
+</div>
+
+<div class="editor-layout">
+<div>
+<h3>Project Files</h3>
+<div id="fileList"></div>
+<button onclick="addFile()">+ New File</button>
+<div class="status" id="fileStatus">Select a file to begin editing.</div>
+</div>
+
+<div>
+<h3 id="editorTitle">Code Editor</h3>
+<textarea id="codeEditor" spellcheck="false" placeholder="Select a project file to edit..."></textarea>
+<div>
+<button class="secondary" onclick="renameFile()">Rename File</button>
+<button class="danger" onclick="deleteFile()">Delete File</button>
+</div>
+</div>
+</div>
+
+<div class="card">
+<h3>Live Preview</h3>
+<p>Run your web project to see the result here.</p>
+<iframe id="preview" title="Live application preview"></iframe>
+</div>
+</section>
+
+<section class="card hidden" id="buildInfo">
+<h2>Build Center</h2>
+<p>Pocket Studio's editor is ready for writing and testing code.</p>
+<div class="status">Android and Flutter compilation is not connected yet. A build engine and cloud build service are still required.</div>
+<button class="secondary" onclick="closeBuildInfo()">Return to Workspace</button>
+</section>
+</main>
+
+<footer>Pocket Studio · Version 0.4.1</footer>
+
+<script>
+let projects=JSON.parse(localStorage.getItem("pocketStudioProjects")||"[]");
+let currentProject=null;
+let currentFile=null;
+
+function saveProjects(){
+localStorage.setItem("pocketStudioProjects",JSON.stringify(projects));
+}
+
+function starterFiles(type){
+if(type==="Web Application"){
+return {
+"index.html":'<!DOCTYPE html>\n<html>\n<head>\n<title>My App</title>\n<link rel="stylesheet" href="style.css">\n</head>\n<body>\n<h1>Welcome to my application!</h1>\n<p>Built with Pocket Studio.</p>\n<script src="script.js"><\/script>\n</body>\n</html>',
+"style.css":"body{font-family:Arial,sans-serif;padding:30px;background:#f1f5f9;color:#172033}h1{color:#168bc1}",
+"script.js":'console.log("My application is running!");'
+};
+}
+if(type==="JavaScript"){
+return {"index.html":'<h1>JavaScript Project</h1>\n<script src="script.js"><\/script>',"script.js":'console.log("Hello from Pocket Studio!");'};
+}
+if(type==="Flutter"){
+return {"main.dart":"import 'package:flutter/material.dart';\n\nvoid main() {\n  runApp(const MyApp());\n}\n\nclass MyApp extends StatelessWidget {\n  const MyApp({super.key});\n\n  @override\n  Widget build(BuildContext context) {\n    return const MaterialApp(\n      home: Scaffold(\n        body: Center(child: Text('My Flutter App')),\n      ),\n    );\n  }\n}"};
+}
+return {"MainActivity.java":"// Android project starter file\n// Android build tools are not connected yet."};
+}
+
+function showNewProject(){
+document.getElementById("newProject").classList.remove("hidden");
+document.getElementById("projectName").focus();
+}
+function hideNewProject(){
+document.getElementById("newProject").classList.add("hidden");
+}
+
+function createProject(){
+let name=document.getElementById("projectName").value.trim();
+let type=document.getElementById("projectType").value;
+if(!name){alert("Please enter a project name.");return;}
+let project={id:Date.now(),name,type,files:starterFiles(type)};
+projects.push(project);
+saveProjects();
+document.getElementById("projectName").value="";
+hideNewProject();
+renderProjects();
+openProject(project.id);
+}
+
+function renderProjects(){
+let list=document.getElementById("projectsList");
+list.innerHTML="";
+if(projects.length===0){
+list.innerHTML="<p>No projects yet. Create your first project above.</p>";
+return;
+}
+projects.forEach(p=>{
+let item=document.createElement("div");
+item.className="project";
+let title=document.createElement("strong");
+title.textContent=p.name;
+let detail=document.createElement("p");
+detail.textContent=p.type;
+let open=document.createElement("button");
+open.textContent="Open Project";
+open.onclick=()=>openProject(p.id);
+let remove=document.createElement("button");
+remove.textContent="Delete";
+remove.className="danger";
+remove.onclick=()=>deleteProject(p.id);
+item.append(title,detail,open,remove);
+list.appendChild(item);
+});
+}
+
+function deleteProject(id){
+if(!confirm("Delete this project permanently from this browser?"))return;
+projects=projects.filter(p=>p.id!==id);
+saveProjects();
+closeWorkspace();
+renderProjects();
+}
+
+function openProject(id){
+currentProject=projects.find(p=>p.id===id);
+if(!currentProject)return;
+currentFile=null;
+document.getElementById("home").classList.add("hidden");
+document.getElementById("projectsCard").classList.add("hidden");
+document.getElementById("workspace").classList.remove("hidden");
+document.getElementById("buildInfo").classList.add("hidden");
+document.getElementById("workspaceTitle").textContent=currentProject.name;
+document.getElementById("projectDescription").textContent="Project type: "+currentProject.type;
+document.getElementById("codeEditor").value="";
+document.getElementById("editorTitle").textContent="Code Editor";
+drawFiles();
+}
+
+function closeWorkspace(){
+document.getElementById("workspace").classList.add("hidden");
+document.getElementById("buildInfo").classList.add("hidden");
+document.getElementById("home").classList.remove("hidden");
+document.getElementById("projectsCard").classList.remove("hidden");
+currentProject=null;
+currentFile=null;
+renderProjects();
+}
+
+function drawFiles(){
+let list=document.getElementById("fileList");
+list.innerHTML="";
+if(!currentProject)return;
+Object.keys(currentProject.files).forEach(name=>{
+let btn=document.createElement("button");
+btn.className="file"+(name===currentFile?" active":"");
+btn.textContent=name;
+btn.onclick=()=>selectFile(name);
+list.appendChild(btn);
+});
+}
+
+function selectFile(name){
+saveFile(false);
+currentFile=name;
+document.getElementById("editorTitle").textContent=name;
+document.getElementById("codeEditor").value=currentProject.files[name];
+document.getElementById("fileStatus").textContent="Editing: "+name;
+drawFiles();
+}
+
+function saveFile(showMessage=true){
+if(!currentProject||!currentFile)return;
+currentProject.files[currentFile]=document.getElementById("codeEditor").value;
+saveProjects();
+if(showMessage)document.getElementById("fileStatus").textContent="Saved successfully: "+currentFile;
+}
+
+function addFile(){
+if(!currentProject)return;
+let name=prompt("Enter the new file name, including its extension:");
+if(!name)return;
+name=name.trim();
+if(!name||currentProject.files[name]!==undefined){
+alert("Please enter a valid, unused file name.");
+return;
+}
+currentProject.files[name]="";
+saveProjects();
+selectFile(name);
+}
+
+function renameFile(){
+if(!currentProject||!currentFile)return;
+saveFile(false);
+let name=prompt("Enter the new file name:",currentFile);
+if(!name)return;
+name=name.trim();
+if(!name||currentProject.files[name]!==undefined){
+alert("Please enter a valid, unused file name.");
+return;
+}
+currentProject.files[name]=currentProject.files[currentFile];
+delete currentProject.files[currentFile];
+currentFile=name;
+saveProjects();
+selectFile(name);
+}
+
+function deleteFile(){
+if(!currentProject||!currentFile)return;
+if(Object.keys(currentProject.files).length<=1){
+alert("A project must keep at least one file.");
+return;
+}
+if(!confirm("Delete "+currentFile+"?"))return;
+delete currentProject.files[currentFile];
+currentFile=null;
+saveProjects();
+document.getElementById("codeEditor").value="";
+document.getElementById("editorTitle").textContent="Code Editor";
+document.getElementById("fileStatus").textContent="File deleted.";
+drawFiles();
+}
+
+function runPreview(){
+if(!currentProject)return;
+if(!["Web Application","JavaScript"].includes(currentProject.type)){
+alert("Live preview is currently available for Web Application and JavaScript projects.");
+return;
+}
+saveFile(false);
+let files=currentProject.files;
+let html=files["index.html"]||"<h1>No index.html file found.</h1>";
+let css=files["style.css"]||"";
+let js=files["script.js"]||"";
+html=html.replace(/<link[^>]*href=["']style\.css["'][^>]*>/gi,"");
+html=html.replace(/<script[^>]*src=["']script\.js["'][^>]*><\/script>/gi,"");
+let style="<style>"+css.replace(/<\/style/gi,"<\\/style")+"</style>";
+let script="<script>"+js.replace(/<\/script/gi,"<\\/script")+"\<\/script>";
+html=html.replace("</head>",style+"</head>");
+if(!html.includes("</head>"))html=style+html;
+html=html.replace("</body>",script+"</body>");
+if(!html.includes("</body>"))html+=script;
+document.getElementById("preview").srcdoc=html;
+document.getElementById("fileStatus").textContent="Preview updated.";
+}
+
+function showBuildInfo(){
+saveFile(false);
+document.getElementById("buildInfo").classList.remove("hidden");
+}
+function closeBuildInfo(){
+document.getElementById("buildInfo").classList.add("hidden");
+}
+
+renderProjects();
+</script>
+</body>
+</html>
+
 <html lang="en">
 <head>
 <meta charset="UTF-8">
