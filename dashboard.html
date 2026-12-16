@@ -75,14 +75,25 @@ function refreshDashboard(){
  if(!projects.length){
   recent.textContent='No projects found yet.';
   return;
- }
- projects.slice(-5).reverse().forEach(p=>{
+ }{
+  projects.slice(-5).reverse().forEach((p)=>{
   let item=document.createElement('div');
   item.className='project';
+
   let name=document.createElement('strong');
   name.textContent=p.name+' — '+p.type;
+
+  let open=document.createElement('button');
+  open.textContent='Open Project';
+  open.onclick=()=>{
+    localStorage.setItem('pocketOpenProject',p.name);
+    window.location.href='index.html';
+  };
+
   item.appendChild(name);
+  item.appendChild(open);
   recent.appendChild(item);
+});
  });
 }
 function openStudio(){
