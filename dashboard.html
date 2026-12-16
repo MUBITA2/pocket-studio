@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pocket Studio 0.5 Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101522;color:#f4f6ff;font-family:Arial,sans-serif}
+header{background:#182238;padding:22px;text-align:center}
+h1{color:#75c8ff;margin:0}
+main{max-width:950px;margin:auto;padding:18px}
+.card{background:#1b263b;padding:18px;border-radius:14px;margin:14px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.stat{background:#293750;padding:18px;border-radius:10px}
+.stat strong{display:block;font-size:28px;color:#75c8ff;margin-top:8px}
+button{background:#238bd0;color:white;border:0;padding:13px 18px;border-radius:8px;cursor:pointer}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.project{background:#293750;padding:13px;border-radius:9px;margin:8px 0}
+small{color:#b8c5d9}
+</style>
+</head>
+<body>
+<header>
+<h1>Pocket Studio</h1>
+<p>Development Dashboard</p>
+<small>Version 0.5</small>
+</header>
+<main>
+<section class="card">
+<h2>Welcome to your Dashboard</h2>
+<p>Monitor and manage your development projects.</p>
+<div class="stats">
+<div class="stat">Total Projects<strong id="total">0</strong></div>
+<div class="stat">Web Projects<strong id="web">0</strong></div>
+<div class="stat">Android Projects<strong id="android">0</strong></div>
+<div class="stat">Flutter Projects<strong id="flutter">0</strong></div>
+</div>
+</section>
+
+<section class="card">
+<h2>Quick Actions</h2>
+<div class="actions">
+<button onclick="openStudio()">Open Pocket Studio</button>
+<button onclick="refreshDashboard()">Refresh Dashboard</button>
+</div>
+</section>
+
+<section class="card">
+<h2>Recent Projects</h2>
+<div id="recent">No projects found yet.</div>
+</section>
+
+<section class="card">
+<h2>About Version 0.5</h2>
+<p>Project dashboard, project statistics and quick access.</p>
+<p>Project data is read from this browser's Pocket Studio storage.</p>
+</section>
+</main>
+
+<script>
+function refreshDashboard(){
+ let projects=[];
+ try{
+  projects=JSON.parse(localStorage.getItem('pocketProjects')||'[]');
+ }catch(e){}
+ document.getElementById('total').textContent=projects.length;
+ document.getElementById('web').textContent=projects.filter(p=>p.type==='Web Application').length;
+ document.getElementById('android').textContent=projects.filter(p=>p.type==='Android').length;
+ document.getElementById('flutter').textContent=projects.filter(p=>p.type==='Flutter').length;
+
+ let recent=document.getElementById('recent');
+ recent.innerHTML='';
+ if(!projects.length){
+  recent.textContent='No projects found yet.';
+  return;
+ }
+ projects.slice(-5).reverse().forEach(p=>{
+  let item=document.createElement('div');
+  item.className='project';
+  let name=document.createElement('strong');
+  name.textContent=p.name+' — '+p.type;
+  item.appendChild(name);
+  recent.appendChild(item);
+ });
+}
+function openStudio(){
+ window.location.href='index.html';
+}
+refreshDashboard();
+</script>
+</body>
+</html>
