@@ -15,18 +15,19 @@ main{max-width:950px;margin:auto;padding:18px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
 .stat{background:#293750;padding:18px;border-radius:10px}
 .stat strong{display:block;font-size:28px;color:#75c8ff;margin-top:8px}
-button{background:#238bd0;color:white;border:0;padding:13px 18px;border-radius:8px;cursor:pointer}
-.actions{display:flex;flex-wrap:wrap;gap:10px}
+button{background:#238bd0;color:white;border:0;padding:13px 18px;border-radius:8px;cursor:pointer;margin:5px}
 .project{background:#293750;padding:13px;border-radius:9px;margin:8px 0}
 small{color:#b8c5d9}
 </style>
 </head>
 <body>
+
 <header>
 <h1>Pocket Studio</h1>
 <p>Development Dashboard</p>
 <small>Version 0.5</small>
 </header>
+
 <main>
 <section class="card">
 <h2>Welcome to your Dashboard</h2>
@@ -41,65 +42,74 @@ small{color:#b8c5d9}
 
 <section class="card">
 <h2>Quick Actions</h2>
-<div class="actions">
 <button onclick="openStudio()">Open Pocket Studio</button>
 <button onclick="refreshDashboard()">Refresh Dashboard</button>
-</div>
 </section>
 
 <section class="card">
 <h2>Recent Projects</h2>
-<div id="recent">No projects found yet.</div>
+<div id="recent">Loading projects...</div>
 </section>
 
 <section class="card">
 <h2>About Version 0.5</h2>
 <p>Project dashboard, project statistics and quick access.</p>
-<p>Project data is read from this browser's Pocket Studio storage.</p>
+<p>Project data is read from Pocket Studio browser storage.</p>
 </section>
 </main>
 
 <script>
+function openStudio(){
+ window.location.href='index.html';
+}
+
 function refreshDashboard(){
  let projects=[];
+
  try{
   projects=JSON.parse(localStorage.getItem('pocketProjects')||'[]');
- }catch(e){}
+  if(!Array.isArray(projects)) projects=[];
+ }catch(e){
+  projects=[];
+ }
+
  document.getElementById('total').textContent=projects.length;
  document.getElementById('web').textContent=projects.filter(p=>p.type==='Web Application').length;
  document.getElementById('android').textContent=projects.filter(p=>p.type==='Android').length;
  document.getElementById('flutter').textContent=projects.filter(p=>p.type==='Flutter').length;
 
- let recent=document.getElementById('recent');
+ const recent=document.getElementById('recent');
  recent.innerHTML='';
- if(!projects.length){
+
+ if(projects.length===0){
   recent.textContent='No projects found yet.';
   return;
- }{
-  projects.slice(-5).reverse().forEach((p)=>{
-  let item=document.createElement('div');
+ }
+
+ projects.slice(-5).reverse().forEach(function(p){
+  const item=document.createElement('div');
   item.className='project';
 
-  let name=document.createElement('strong');
+  const name=document.createElement('strong');
   name.textContent=p.name+' — '+p.type;
 
-  let open=document.createElement('button');
+  const open=document.createElement('button');
   open.textContent='Open Project';
-  open.onclick=()=>{
-    localStorage.setItem('pocketOpenProject',p.name);
-    window.location.href='index.html';
+
+  open.onclick=function(){
+   localStorage.setItem('pocketOpenProject',p.name);
+   window.location.href='index.html';
   };
 
   item.appendChild(name);
+  item.appendChild(document.createElement('br'));
   item.appendChild(open);
   recent.appendChild(item);
-});
- 
+ });
 }
-function openStudio(){
- window.location.href='index.html';
-}
+
 refreshDashboard();
 </script>
+
 </body>
 </html>
