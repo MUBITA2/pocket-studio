@@ -248,6 +248,14 @@ function runPreview(){
 }
 
 renderProjects();
+ const requestedProject=localStorage.getItem('pocketOpenProject');
+if(requestedProject){
+ localStorage.removeItem('pocketOpenProject');
+ const projectIndex=projects.findIndex(p=>p.name===requestedProject);
+ if(projectIndex>=0){
+  openProject(projectIndex);
+ }
+}
 </script>
 </body>
 </html>
