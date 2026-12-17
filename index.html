@@ -248,6 +248,11 @@ function runPreview(){
 }
 
 renderProjects();
+ const startNewProject=localStorage.getItem('pocketStartNewProject');
+if(startNewProject){
+ localStorage.removeItem('pocketStartNewProject');
+ show('newProject');
+}
  const requestedProject=localStorage.getItem('pocketOpenProject');
 if(requestedProject){
  localStorage.removeItem('pocketOpenProject');
