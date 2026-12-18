@@ -140,9 +140,114 @@ function show(id){
  if(id==='projects') renderProjects();
 }
 
+
 function starterFiles(type){
  if(type==='Flutter'||type==='Android'){
-  return {'main.dart':'// Start writing your application code here.'};
+  return {
+   'pubspec.yaml':`name: pocket_studio_app
+description: A Pocket Studio application.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true
+`,
+   'lib/main.dart':`import 'package:flutter/material.dart';
+
+void main() {
+  runApp(const PocketApp());
+}
+
+class PocketApp extends StatelessWidget {
+  const PocketApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      debugShowCheckedModeBanner: false,
+      title: 'Pocket Studio App',
+      home: Scaffold(
+        appBar: AppBar(title: const Text('My First App')),
+        body: const Center(
+          child: Text('Hello from Pocket Studio!'),
+        ),
+      ),
+    );
+  }
+}
+`,
+   '.gitignore':`build/
+.dart_tool/
+.packages
+.flutter-plugins
+.flutter-plugins-dependencies
+`,
+   'README.md':`# Pocket Studio Android Project
+
+A Flutter-based Android application.
+
+## Build
+
+Run flutter pub get, then flutter build apk --release.
+`,
+   '.github/workflows/build-apk.yml':`name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build APK
+        run: flutter build apk --release
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: pocket-studio-android-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+`
+  };
+ }
+ return {
+  'index.html':'<!DOCTYPE html>\n<html>\n<head>\n<link rel="stylesheet" href="style.css">\n</head>\n<body>\n<h1>Hello from Pocket Studio!</h1>\n<script src="script.js"><\/script>\n</body>\n</html>',
+  'style.css':'body { font-family: Arial; text-align: center; padding: 30px; }',
+  'script.js':'console.log("Welcome to Pocket Studio!");'
+ };
+}
+
  }
  return {
   'index.html':'<!DOCTYPE html>\n<html>\n<head>\n<link rel="stylesheet" href="style.css">\n</head>\n<body>\n<h1>Hello from Pocket Studio!</h1>\n<script src="script.js"><\/script>\n</body>\n</html>',
