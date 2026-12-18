@@ -86,13 +86,42 @@ small{color:#b8c5d9}
 <iframe id="preview" title="Live Preview"></iframe>
 </section>
 
+
 <section id="build" class="card hidden">
-<h2>Build Center</h2>
-<p>You can edit and save your project files here.</p>
-<p><strong>Web preview:</strong> Available for web projects.</p>
-<p><strong>Flutter and Android:</strong> Editing is available, but actual Android app compilation is not connected yet.</p>
+<h2>Build Center 0.8</h2>
+
+<p>Welcome to the Pocket Studio Build Center.</p>
+<p>Prepare your project and build a real Android application.</p>
+
+<div class="card">
+<h3>Android APK Builder</h3>
+<p>Build Android installation files using your own GitHub account.</p>
+<p id="androidBuildStatus">Status: Build connection not configured.</p>
+<button onclick="show('projects')">Choose Project</button>
+</div>
+
+<div class="card">
+<h3>Flutter APK Builder</h3>
+<p>Prepare Flutter projects for Android compilation.</p>
+<p>Compilation will run through GitHub Actions.</p>
+<button onclick="show('projects')">Choose Flutter Project</button>
+</div>
+
+<div class="card">
+<h3>Build Instructions</h3>
+<ol>
+<li>Create or open your project.</li>
+<li>Prepare its files for GitHub.</li>
+<li>Run the Android build workflow.</li>
+<li>Download your APK after a successful build.</li>
+</ol>
+</div>
+
+<p><strong>Security:</strong> Your GitHub account and build permissions remain under your control.</p>
+
 <button onclick="show('home')">Home</button>
 </section>
+
 </main>
 
 <script>
