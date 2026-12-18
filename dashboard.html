@@ -12,7 +12,7 @@ header{background:#182238;padding:22px;text-align:center}
 h1{color:#75c8ff;margin:0}
 main{max-width:950px;margin:auto;padding:18px}
 .card{background:#1b263b;padding:18px;border-radius:14px;margin:14px 0}
- stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+ 
  .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .stat{background:#293750;padding:18px;border-radius:10px}
 .stat strong{display:block;font-size:28px;color:#75c8ff;margin-top:8px}
@@ -33,6 +33,7 @@ small{color:#b8c5d9}
 <section class="card">
 <h2>Welcome to your Dashboard</h2>
 <p>Monitor and manage your development projects.</p>
+ <div class="stats">
 <div class="stat" onclick="filterProjects('all')">Total Projects<strong id="total">0</strong></div>
 <div class="stat" onclick="filterProjects('Web Application')">Web Projects<strong id="web">0</strong></div>
 <div class="stat" onclick="filterProjects('Android')">Android Projects<strong id="android">0</strong></div>
@@ -43,7 +44,7 @@ small{color:#b8c5d9}
 <section class="card">
 <h2>Quick Actions</h2>
 <button onclick="openStudio()">Open Pocket Studio</button>
- <button onclick="window.location.href='index.html';localStorage.setItem('pocketStartNewProject','yes')">New Project</button>
+ <button onclick="localStorage.setItem('pocketStartNewProject','yes');window.location.href='index.html'">New Project</button>
  <button onclick="refreshDashboard(); alert('Dashboard refreshed successfully!')">Refresh Dashboard</button>
 </section>
 
