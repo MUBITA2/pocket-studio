@@ -73,6 +73,7 @@ small{color:#b8c5d9}
 <button onclick="addFile()">Add File</button>
 <button onclick="renameFile()">Rename File</button>
 <button onclick="deleteFile()">Delete File</button>
+<button onclick="exportProjectZip()">Export Project (ZIP)</button>
 </div>
 <h3>Project Files</h3>
 <div id="fileList"></div>
@@ -124,6 +125,7 @@ small{color:#b8c5d9}
 </section>
 
 </main>
+https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js
 
 <script>
 let projects=JSON.parse(localStorage.getItem('pocketProjects')||'[]');
@@ -393,6 +395,29 @@ if(requestedProject){
  if(projectIndex>=0){
   openProject(projectIndex);
  }
+}
+async function exportProjectZip(){
+ if(current<0){
+  alert('Open a project first.');
+  return;
+ }
+
+ const zip=new JSZip();
+ const project=projects[current];
+
+ Object.entries(project.files).forEach(([name,content])=>{
+  zip.file(name,content);
+ });
+
+ const blob=await zip.generateAsync({type:'blob'});
+ const url=URL.createObjectURL(blob);
+ const link=document.createElement('a');
+
+ link.href=url;
+ link.download=project.name+'.zip';
+ link.click();
+
+ URL.revokeObjectURL(url);
 }
 </script>
 </body>
